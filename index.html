@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CapitalTrend × Juno Markets — Partnership Review</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --ct-gold: #C9A84C;
+  --ct-gold-light: #e0c76e;
+  --juno-orange: #FF6900;
+  --juno-orange-dark: #cc5400;
+  --juno-orange-light: #ff8533;
+  --juno-blue: #1976d2;
+  --juno-blue-light: #42a5f5;
+  --jarvis-cyan: #00e5ff;
+  --jarvis-cyan-dim: rgba(0, 229, 255, 0.3);
+  --jarvis-blue: #0af;
+  --jarvis-glow: rgba(0, 229, 255, 0.08);
+  --k2-green: #00E676;
+  --bg-primary: #020810;
+  --bg-secondary: #06101d;
+  --bg-card: rgba(6, 20, 40, 0.75);
+  --text-primary: #e8f0f8;
+  --text-secondary: #8aa4c0;
+  --text-muted: #4a6580;
+  --border-subtle: rgba(0, 229, 255, 0.08);
+  --border-active: rgba(0, 229, 255, 0.25);
+  --font-primary: 'Inter', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-hud: 'Orbitron', sans-serif;
+}
+
+html { font-size: 16px; }
+body {
+  font-family: var(--font-primary);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  overflow: hidden;
+  height: 100vh; width: 100vw;
+}
+
+/* ═══ JARVIS BACKGROUND ═══ */
+.jarvis-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+
+/* Radial grid */
+.jarvis-grid {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0%, var(--bg-primary) 70%),
+    linear-gradient(rgba(0, 229, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.02) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+
+/* Central arc reactor glow */
+.arc-reactor {
+  position: absolute; top: 50%; left: 50%;
+  width: 600px; height: 600px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.04) 0%, transparent 60%);
+  animation: reactorPulse 4s ease-in-out infinite;
+}
+@keyframes reactorPulse {
+  0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+}
+
+/* Rotating rings */
+.hud-ring {
+  position: absolute; top: 50%; left: 50%;
+  border: 1px solid rgba(0, 229, 255, 0.06);
+  border-radius: 50%;
+}
+.hud-ring-1 {
+  width: 500px; height: 500px; transform: translate(-50%, -50%);
+  animation: ringRotate 60s linear infinite;
+  border-style: dashed;
+}
+.hud-ring-2 {
+  width: 700px; height: 700px; transform: translate(-50%, -50%);
+  animation: ringRotate 90s linear infinite reverse;
+  border-color: rgba(255, 105, 0, 0.04);
+}
+.hud-ring-3 {
+  width: 900px; height: 900px; transform: translate(-50%, -50%);
+  animation: ringRotate 120s linear infinite;
+  border-color: rgba(201, 168, 76, 0.03);
+  border-style: dotted;
+}
+@keyframes ringRotate { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+/* ═══ PLEXUS CANVAS ═══ */
+#plexusCanvas {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+}
+
+
+/* ═══ CORNER HUD ═══ */
+.hud-corner {
+  position: fixed; z-index: 999; pointer-events: none;
+}
+.hud-tl { top: 54px; left: 16px; }
+.hud-tr { top: 54px; right: 16px; }
+.hud-bl { bottom: 62px; left: 16px; }
+.hud-br { bottom: 62px; right: 16px; }
+.hud-corner svg { width: 40px; height: 40px; }
+.hud-corner .hud-line {
+  stroke: var(--jarvis-cyan); stroke-width: 1; fill: none;
+  opacity: 0.2;
+}
+.hud-corner .hud-dot {
+  fill: var(--jarvis-cyan); opacity: 0.4;
+  animation: hudBlink 3s ease-in-out infinite;
+}
+@keyframes hudBlink {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.8; }
+}
+
+/* ═══ SCAN LINE ═══ */
+.scan-line {
+  position: fixed; left: 0; right: 0; height: 1px; z-index: 998;
+  background: linear-gradient(90deg, transparent 10%, var(--jarvis-cyan) 50%, transparent 90%);
+  opacity: 0.08;
+  animation: scanDown 8s linear infinite;
+  pointer-events: none;
+}
+@keyframes scanDown {
+  0% { top: 48px; }
+  100% { top: calc(100vh - 56px); }
+}
+
+/* ═══ SLIDE SYSTEM ═══ */
+.deck { width: 100vw; height: 100vh; position: relative; z-index: 1; }
+.slide {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  padding: 56px 80px 64px;
+  opacity: 0; visibility: hidden;
+  transform: scale(0.97);
+  transition: opacity 0.8s ease, transform 0.8s ease, visibility 0s linear 0.8s;
+  pointer-events: none; overflow-y: auto;
+}
+.slide.active {
+  opacity: 1; visibility: visible;
+  transform: scale(1);
+  pointer-events: all;
+  transition: opacity 0.8s ease, transform 0.8s ease, visibility 0s linear 0s;
+}
+.slide.exit-up {
+  opacity: 0; visibility: hidden;
+  transform: translateY(-20px) scale(0.97);
+  transition: opacity 0.6s ease, transform 0.6s ease, visibility 0s linear 0.6s;
+}
+.slide.exit-down {
+  opacity: 0; visibility: hidden;
+  transform: translateY(20px) scale(0.97);
+  transition: opacity 0.6s ease, transform 0.6s ease, visibility 0s linear 0.6s;
+}
+.slide-inner { width: 100%; max-width: 1200px; margin: 0 auto; }
+
+/* ═══ TOP BAR ═══ */
+.top-bar {
+  position: fixed; top: 0; left: 0; right: 0; height: 48px;
+  background: rgba(2, 8, 16, 0.92); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px; z-index: 1000;
+}
+.top-logos {
+  display: flex; align-items: center; gap: 16px;
+  font-family: var(--font-hud); font-weight: 700;
+  font-size: 0.75rem; letter-spacing: 2px;
+}
+.logo-ct { color: var(--ct-gold); }
+.logo-x { color: var(--text-muted); font-size: 0.6rem; }
+.logo-juno { color: var(--juno-orange); }
+.top-label {
+  font-family: var(--font-hud); font-size: 0.6rem;
+  color: var(--jarvis-cyan); letter-spacing: 3px; opacity: 0.6;
+}
+.top-status {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted);
+}
+.status-ring {
+  width: 8px; height: 8px; border-radius: 50%;
+  border: 1.5px solid var(--jarvis-cyan);
+  position: relative;
+  animation: statusPulse 2s ease-in-out infinite;
+}
+.status-ring::after {
+  content: ''; position: absolute; inset: 2px;
+  background: var(--jarvis-cyan); border-radius: 50%;
+}
+@keyframes statusPulse {
+  0%, 100% { opacity: 0.5; box-shadow: 0 0 4px var(--jarvis-cyan); }
+  50% { opacity: 1; box-shadow: 0 0 12px var(--jarvis-cyan); }
+}
+
+/* ═══ NAV BAR ═══ */
+.nav-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; height: 56px;
+  background: rgba(2, 8, 16, 0.95); backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border-subtle);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px; z-index: 1000;
+}
+.nav-left { display: flex; align-items: center; gap: 16px; }
+.nav-progress { display: flex; gap: 6px; align-items: center; }
+.nav-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(0, 229, 255, 0.15); border: 1px solid rgba(0, 229, 255, 0.2);
+  cursor: pointer; transition: all 0.4s ease;
+}
+.nav-dot.active {
+  background: var(--juno-orange); border-color: var(--juno-orange);
+  width: 28px; border-radius: 4px;
+  box-shadow: 0 0 12px rgba(255, 105, 0, 0.3);
+}
+.nav-dot:hover { border-color: var(--jarvis-cyan); }
+.nav-counter {
+  font-family: var(--font-hud); font-size: 0.65rem;
+  color: var(--text-muted); letter-spacing: 2px;
+}
+.nav-right { display: flex; gap: 12px; align-items: center; }
+.nav-btn {
+  width: 36px; height: 36px; border-radius: 8px;
+  border: 1px solid var(--border-subtle); background: transparent;
+  color: var(--jarvis-cyan); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s ease; font-size: 1rem; opacity: 0.5;
+}
+.nav-btn:hover {
+  opacity: 1; border-color: var(--jarvis-cyan);
+  box-shadow: 0 0 15px rgba(0, 229, 255, 0.15);
+  background: rgba(0, 229, 255, 0.05);
+}
+.lang-toggle {
+  display: flex; gap: 2px; background: rgba(0, 229, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px; padding: 2px; margin-right: 12px;
+}
+.lang-btn {
+  padding: 4px 10px; border: none; border-radius: 4px;
+  background: transparent; color: var(--text-muted);
+  font-size: 0.65rem; font-weight: 600; cursor: pointer;
+  transition: all 0.3s; font-family: var(--font-hud);
+  letter-spacing: 1px;
+}
+.lang-btn.active {
+  background: var(--juno-orange); color: white;
+  box-shadow: 0 0 10px rgba(255, 105, 0, 0.25);
+}
+.lang-btn:hover:not(.active) { color: var(--jarvis-cyan); }
+
+/* ═══ TYPOGRAPHY ═══ */
+.slide-tag {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-hud); font-size: 0.6rem;
+  color: var(--jarvis-cyan); letter-spacing: 3px;
+  text-transform: uppercase; margin-bottom: 16px;
+  opacity: 0; animation: tagReveal 0.8s ease 0.2s forwards;
+}
+.slide-tag::before {
+  content: ''; width: 24px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--jarvis-cyan));
+}
+.slide-tag::after {
+  content: ''; width: 24px; height: 1px;
+  background: linear-gradient(90deg, var(--jarvis-cyan), transparent);
+}
+@keyframes tagReveal {
+  0% { opacity: 0; letter-spacing: 8px; }
+  100% { opacity: 0.7; letter-spacing: 3px; }
+}
+
+.slide-title {
+  font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800;
+  line-height: 1.1; margin-bottom: 16px;
+  opacity: 0; animation: titleReveal 0.8s ease 0.3s forwards;
+}
+@keyframes titleReveal {
+  0% { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+.slide-subtitle {
+  font-size: 1.05rem; color: var(--text-secondary);
+  line-height: 1.7; max-width: 700px;
+  opacity: 0; animation: subtitleReveal 0.8s ease 0.5s forwards;
+}
+@keyframes subtitleReveal {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--ct-gold), var(--juno-orange), var(--juno-orange-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.gold-text { color: var(--ct-gold); }
+.orange-text { color: var(--juno-orange); }
+.cyan-text { color: var(--jarvis-cyan); }
+.green-text { color: var(--k2-green); }
+.blue-text { color: var(--juno-blue-light); }
+
+/* ═══ JARVIS CARDS ═══ */
+.card-grid { display: grid; gap: 16px; margin-top: 24px; }
+.card-grid-2 { grid-template-columns: 1fr 1fr; }
+.card-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.card-grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+.card {
+  background: var(--bg-card); backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px; padding: 24px;
+  position: relative; overflow: hidden;
+  transition: all 0.4s ease;
+}
+.card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--jarvis-cyan), transparent);
+  opacity: 0; transition: opacity 0.4s;
+}
+.card::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at top, rgba(0, 229, 255, 0.03), transparent 70%);
+  opacity: 0; transition: opacity 0.4s;
+}
+.card:hover {
+  border-color: var(--border-active);
+  box-shadow: 0 0 30px rgba(0, 229, 255, 0.06), inset 0 0 30px rgba(0, 229, 255, 0.02);
+}
+.card:hover::before { opacity: 1; }
+.card:hover::after { opacity: 1; }
+
+.card-icon {
+  width: 40px; height: 40px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; margin-bottom: 12px;
+  border: 1px solid;
+}
+.card-icon-orange { border-color: rgba(255, 105, 0, 0.2); color: var(--juno-orange); background: rgba(255, 105, 0, 0.06); }
+.card-icon-gold { border-color: rgba(201, 168, 76, 0.2); color: var(--ct-gold); background: rgba(201, 168, 76, 0.06); }
+.card-icon-green { border-color: rgba(0, 230, 118, 0.2); color: var(--k2-green); background: rgba(0, 230, 118, 0.06); }
+.card-icon-cyan { border-color: rgba(0, 229, 255, 0.2); color: var(--jarvis-cyan); background: rgba(0, 229, 255, 0.06); }
+.card-label {
+  font-size: 0.6rem; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 2px;
+  font-family: var(--font-hud); margin-bottom: 6px;
+}
+.card-value {
+  font-size: 1.8rem; font-weight: 800;
+  font-family: var(--font-hud);
+}
+.card-desc {
+  font-size: 0.8rem; color: var(--text-secondary);
+  margin-top: 6px; line-height: 1.5;
+}
+
+/* ═══ STAT BARS ═══ */
+.stat-bar-wrap { margin-top: 10px; }
+.stat-bar-bg {
+  width: 100%; height: 4px; border-radius: 2px;
+  background: rgba(0, 229, 255, 0.06); overflow: hidden;
+  position: relative;
+}
+.stat-bar-fill {
+  height: 100%; border-radius: 2px;
+  transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 0; position: relative;
+}
+.stat-bar-fill::after {
+  content: ''; position: absolute; right: 0; top: -2px;
+  width: 2px; height: 8px; border-radius: 1px;
+  background: inherit; filter: brightness(1.5);
+}
+.stat-bar-fill.orange { background: linear-gradient(90deg, var(--juno-orange-dark), var(--juno-orange)); }
+.stat-bar-fill.gold { background: linear-gradient(90deg, var(--ct-gold), var(--ct-gold-light)); }
+.stat-bar-fill.green { background: linear-gradient(90deg, #059669, var(--k2-green)); }
+.stat-bar-fill.cyan { background: linear-gradient(90deg, rgba(0, 229, 255, 0.4), var(--jarvis-cyan)); }
+
+/* ═══ TIMELINE ═══ */
+.timeline { position: relative; margin-top: 20px; padding-left: 32px; }
+.timeline::before {
+  content: ''; position: absolute; left: 12px; top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, var(--juno-orange), var(--jarvis-cyan), var(--k2-green));
+  opacity: 0.4;
+}
+.timeline-item {
+  position: relative; margin-bottom: 18px; padding-left: 20px;
+  opacity: 0; transform: translateX(-10px);
+  animation: fadeRight 0.5s ease forwards;
+}
+.timeline-item:nth-child(1) { animation-delay: 0.3s; }
+.timeline-item:nth-child(2) { animation-delay: 0.5s; }
+.timeline-item:nth-child(3) { animation-delay: 0.7s; }
+.timeline-item:nth-child(4) { animation-delay: 0.9s; }
+@keyframes fadeRight { to { opacity: 1; transform: translateX(0); } }
+
+.timeline-dot {
+  position: absolute; left: -26px; top: 6px;
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 1.5px solid var(--jarvis-cyan); background: var(--bg-primary);
+}
+.timeline-dot.active {
+  background: var(--juno-orange); border-color: var(--juno-orange);
+  box-shadow: 0 0 10px rgba(255, 105, 0, 0.4);
+}
+.timeline-dot.warn {
+  background: #ef4444; border-color: #ef4444;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+}
+.timeline-dot.current {
+  background: var(--k2-green); border-color: var(--k2-green);
+  box-shadow: 0 0 10px rgba(0, 230, 118, 0.4);
+  animation: dotPulse 2s ease-in-out infinite;
+}
+@keyframes dotPulse {
+  0%, 100% { box-shadow: 0 0 6px rgba(0, 230, 118, 0.3); }
+  50% { box-shadow: 0 0 16px rgba(0, 230, 118, 0.6); }
+}
+.timeline-date {
+  font-family: var(--font-hud); font-size: 0.6rem;
+  color: var(--jarvis-cyan); letter-spacing: 2px; margin-bottom: 3px;
+  opacity: 0.7;
+}
+.timeline-text { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+.timeline-text strong { color: var(--text-primary); }
+
+/* ═══ TABLE ═══ */
+.data-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 0.78rem; }
+.data-table th {
+  text-align: left; padding: 10px 14px;
+  font-family: var(--font-hud); font-size: 0.55rem;
+  color: var(--jarvis-cyan); letter-spacing: 2px;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.1);
+  background: rgba(0, 229, 255, 0.03);
+}
+.data-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.03);
+  color: var(--text-secondary);
+}
+.data-table tr:hover td { background: rgba(0, 229, 255, 0.02); }
+.data-table .highlight { color: var(--ct-gold); font-weight: 700; font-family: var(--font-mono); }
+.data-table .total-row td {
+  border-top: 1px solid rgba(255, 105, 0, 0.3);
+  font-weight: 700; color: var(--text-primary);
+  background: rgba(255, 105, 0, 0.04);
+}
+
+/* ═══ BADGE ═══ */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 4px;
+  font-size: 0.6rem; font-weight: 600;
+  font-family: var(--font-hud); letter-spacing: 1px;
+  border: 1px solid;
+}
+.badge-orange { border-color: rgba(255, 105, 0, 0.25); color: var(--juno-orange); background: rgba(255, 105, 0, 0.06); }
+.badge-gold { border-color: rgba(201, 168, 76, 0.25); color: var(--ct-gold); background: rgba(201, 168, 76, 0.06); }
+.badge-green { border-color: rgba(0, 230, 118, 0.25); color: var(--k2-green); background: rgba(0, 230, 118, 0.06); }
+.badge-cyan { border-color: rgba(0, 229, 255, 0.25); color: var(--jarvis-cyan); background: rgba(0, 229, 255, 0.06); }
+.badge-red { border-color: rgba(239, 68, 68, 0.25); color: #ef4444; background: rgba(239, 68, 68, 0.06); }
+
+/* ═══ FUNNEL ═══ */
+.funnel { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.funnel-step {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px; border-radius: 6px;
+  background: var(--bg-card); border: 1px solid var(--border-subtle);
+  transition: all 0.3s;
+}
+.funnel-step:hover { border-color: var(--border-active); box-shadow: 0 0 20px rgba(0, 229, 255, 0.04); }
+.funnel-num { font-family: var(--font-hud); font-size: 1rem; font-weight: 800; min-width: 36px; }
+.funnel-label { font-size: 0.82rem; flex: 1; }
+.funnel-val { font-family: var(--font-hud); font-size: 0.7rem; font-weight: 700; text-align: right; letter-spacing: 1px; }
+
+/* ═══ ROADMAP ═══ */
+.roadmap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+.roadmap-card {
+  background: var(--bg-card); border: 1px solid var(--border-subtle);
+  border-radius: 8px; padding: 20px; position: relative;
+  overflow: hidden; transition: all 0.4s;
+}
+.roadmap-card:hover {
+  border-color: var(--border-active);
+  box-shadow: 0 0 30px rgba(0, 229, 255, 0.06);
+}
+.roadmap-card .phase-tag {
+  font-family: var(--font-hud); font-size: 0.55rem;
+  letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.roadmap-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+.roadmap-card ul { list-style: none; padding: 0; }
+.roadmap-card li {
+  font-size: 0.78rem; color: var(--text-secondary);
+  padding: 3px 0 3px 16px; position: relative; line-height: 1.5;
+}
+.roadmap-card li::before {
+  content: '›'; position: absolute; left: 0;
+  color: var(--jarvis-cyan); font-weight: 700;
+}
+.roadmap-glow {
+  position: absolute; top: -60%; right: -40%;
+  width: 200px; height: 200px; border-radius: 50%;
+  filter: blur(60px); opacity: 0.06;
+}
+
+/* ═══ COVER ═══ */
+.cover-logos {
+  display: flex; align-items: center; gap: 32px; margin-bottom: 32px;
+  opacity: 0; animation: titleReveal 1s ease 0.3s forwards;
+}
+.cover-logo-text { font-family: var(--font-hud); font-size: 1.4rem; font-weight: 800; letter-spacing: 3px; }
+.cover-divider {
+  width: 48px; height: 1px;
+  background: linear-gradient(90deg, var(--ct-gold), var(--juno-orange));
+  transform: rotate(-25deg);
+}
+.cover-bottom-bar {
+  position: absolute; bottom: 80px; left: 80px; right: 80px;
+  display: flex; justify-content: space-between; align-items: center;
+  border-top: 1px solid var(--border-subtle); padding-top: 20px;
+  opacity: 0; animation: subtitleReveal 0.8s ease 0.8s forwards;
+}
+.cover-meta {
+  font-family: var(--font-hud); font-size: 0.6rem;
+  color: var(--text-muted); letter-spacing: 2px;
+}
+
+/* ═══ TWO COL ═══ */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+
+/* ═══ GLITCH ═══ */
+.glitch { position: relative; }
+.glitch::before, .glitch::after {
+  content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+}
+.glitch::before { animation: glitch1 4s infinite; color: var(--juno-orange); z-index: -1; clip-path: inset(0 0 65% 0); }
+.glitch::after { animation: glitch2 4s infinite; color: var(--jarvis-cyan); z-index: -1; clip-path: inset(65% 0 0 0); }
+@keyframes glitch1 { 0%,96%,100% { transform: translate(0); } 97% { transform: translate(-2px, 1px); } 98% { transform: translate(1px, -1px); } }
+@keyframes glitch2 { 0%,94%,100% { transform: translate(0); } 95% { transform: translate(2px, 1px); } 96% { transform: translate(-1px, -1px); } }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 900px) {
+  .slide { padding: 56px 24px 64px; }
+  .card-grid-3, .card-grid-4 { grid-template-columns: 1fr 1fr; }
+  .roadmap-grid, .two-col { grid-template-columns: 1fr; }
+  .cover-bottom-bar { left: 24px; right: 24px; }
+}
+
+/* ═══ LANG ═══ */
+[data-lang] { display: none; }
+[data-lang="en"] { display: initial; }
+span[data-lang="en"], div[data-lang="en"] { display: initial; }
+span[data-lang="pt"], div[data-lang="pt"] { display: none; }
+span[data-lang="zh"], div[data-lang="zh"] { display: none; }
+body.lang-pt [data-lang="en"] { display: none !important; }
+body.lang-pt [data-lang="pt"] { display: initial !important; }
+body.lang-pt span[data-lang="pt"], body.lang-pt div[data-lang="pt"] { display: initial !important; }
+body.lang-zh [data-lang="en"] { display: none !important; }
+body.lang-zh [data-lang="zh"] { display: initial !important; }
+body.lang-zh span[data-lang="zh"], body.lang-zh div[data-lang="zh"] { display: initial !important; }
+div[data-lang] { display: none; }
+div[data-lang="en"] { display: block; }
+body.lang-pt div[data-lang="pt"] { display: block !important; }
+body.lang-zh div[data-lang="zh"] { display: block !important; }
+body.lang-pt div[data-lang="en"] { display: none !important; }
+body.lang-zh div[data-lang="en"] { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ═══ JARVIS BACKGROUND ═══ -->
+<div class="jarvis-bg">
+  <div class="jarvis-grid"></div>
+  <div class="arc-reactor"></div>
+  <div class="hud-ring hud-ring-1"></div>
+  <div class="hud-ring hud-ring-2"></div>
+  <div class="hud-ring hud-ring-3"></div>
+</div>
+<div class="scan-line"></div>
+
+<!-- HUD Corners -->
+<div class="hud-corner hud-tl"><svg viewBox="0 0 40 40"><polyline class="hud-line" points="0,20 0,2 2,0 20,0"/><circle class="hud-dot" cx="2" cy="2" r="1.5"/></svg></div>
+<div class="hud-corner hud-tr"><svg viewBox="0 0 40 40"><polyline class="hud-line" points="20,0 38,0 40,2 40,20"/><circle class="hud-dot" cx="38" cy="2" r="1.5"/></svg></div>
+<div class="hud-corner hud-bl"><svg viewBox="0 0 40 40"><polyline class="hud-line" points="0,20 0,38 2,40 20,40"/><circle class="hud-dot" cx="2" cy="38" r="1.5"/></svg></div>
+<div class="hud-corner hud-br"><svg viewBox="0 0 40 40"><polyline class="hud-line" points="20,40 38,40 40,38 40,20"/><circle class="hud-dot" cx="38" cy="38" r="1.5"/></svg></div>
+
+<!-- Plexus Canvas -->
+<canvas id="plexusCanvas"></canvas>
+
+<!-- Top Bar -->
+<div class="top-bar">
+  <div class="top-logos">
+    <span class="logo-ct">CAPITALTREND</span>
+    <span class="logo-x">×</span>
+    <span class="logo-juno">JUNO MARKETS</span>
+  </div>
+  <div class="top-label">
+    <span data-lang="en">PARTNERSHIP REVIEW</span>
+    <span data-lang="pt">REVISÃO DA PARCERIA</span>
+    <span data-lang="zh">合作伙伴关系审查</span>
+  </div>
+  <div class="top-status">
+    <div class="status-ring"></div>
+    <span>SYSTEM ACTIVE — MAR 2026</span>
+  </div>
+</div>
+
+<!-- ═══ SLIDE DECK ═══ -->
+<div class="deck" id="deck">
+
+<!-- ═══ SLIDE 1: COVER ═══ -->
+<div class="slide active" id="slide-0">
+  <div class="slide-inner" style="text-align: center;">
+    <div class="cover-logos" style="justify-content: center;">
+      <span class="cover-logo-text logo-ct">CAPITAL<span style="color:#fff">TREND</span></span>
+      <div class="cover-divider"></div>
+      <span class="cover-logo-text logo-juno">JUNO <span style="color:#fff">MARKETS</span></span>
+    </div>
+
+    <div data-lang="en">
+      <div class="slide-title" style="font-size: clamp(2.2rem, 4.5vw, 3.5rem);">
+        <span class="glitch" data-text="Partnership Review">Partnership Review</span>
+      </div>
+      <div class="slide-subtitle" style="max-width: 600px; margin: 0 auto;">
+        Where we are, what we've proven, and how we'll<br>
+        <strong class="gold-text">convert leads into active traders.</strong>
+      </div>
+    </div>
+    <div data-lang="pt">
+      <div class="slide-title" style="font-size: clamp(2.2rem, 4.5vw, 3.5rem);">
+        <span class="glitch" data-text="Revisão da Parceria">Revisão da Parceria</span>
+      </div>
+      <div class="slide-subtitle" style="max-width: 600px; margin: 0 auto;">
+        Onde estamos, o que já provamos, e como vamos<br>
+        <strong class="gold-text">converter leads em traders ativos.</strong>
+      </div>
+    </div>
+    <div data-lang="zh">
+      <div class="slide-title" style="font-size: clamp(2.2rem, 4.5vw, 3.5rem);">
+        <span class="glitch" data-text="合作伙伴关系审查">合作伙伴关系审查</span>
+      </div>
+      <div class="slide-subtitle" style="max-width: 600px; margin: 0 auto;">
+        我们的现状、已验证的成果，以及如何<br>
+        <strong class="gold-text">将潜在客户转化为活跃交易者。</strong>
+      </div>
+    </div>
+
+    <div class="cover-bottom-bar">
+      <div class="cover-meta">
+        <span data-lang="en">CONFIDENTIAL — FOR INTERNAL USE ONLY</span>
+        <span data-lang="pt">CONFIDENCIAL — APENAS PARA USO INTERNO</span>
+        <span data-lang="zh">机密 — 仅供内部使用</span>
+      </div>
+      <div class="cover-meta">Q1 2026</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 2: TRACK RECORD ═══ -->
+<div class="slide" id="slide-1">
+  <div class="slide-inner">
+    <div class="slide-tag">
+      <span data-lang="en">TRACK RECORD</span>
+      <span data-lang="pt">HISTÓRICO</span>
+      <span data-lang="zh">业绩记录</span>
+    </div>
+
+    <div data-lang="en">
+      <div class="slide-title">We Know How to <span class="gradient-text">Acquire & Convert</span></div>
+      <div class="slide-subtitle" style="margin-bottom: 20px;">
+        "A Última Prop" — a launch we built and ran with our own engine — proves our capacity to generate massive results at scale.
+      </div>
+    </div>
+    <div data-lang="pt">
+      <div class="slide-title">Sabemos <span class="gradient-text">Captar & Converter</span></div>
+      <div class="slide-subtitle" style="margin-bottom: 20px;">
+        "A Última Prop" — um lançamento que construímos e executamos com nosso próprio motor — prova nossa capacidade de gerar resultados massivos em escala.
+      </div>
+    </div>
+    <div data-lang="zh">
+      <div class="slide-title">我们擅长 <span class="gradient-text">获客与转化</span></div>
+      <div class="slide-subtitle" style="margin-bottom: 20px;">
+        "A Última Prop"——一场我们用自己的引擎构建和执行的发布——证明了我们大规模创造成果的能力。
+      </div>
+    </div>
+
+    <div class="card-grid card-grid-4" style="margin-bottom: 20px;">
+      <div class="card">
+        <div class="card-icon card-icon-gold">$</div>
+        <div class="card-label">
+          <span data-lang="en">TOTAL DEPOSITS</span>
+          <span data-lang="pt">DEPÓSITOS TOTAIS</span>
+          <span data-lang="zh">总存款额</span>
+        </div>
+        <div class="card-value gold-text">$152K</div>
+        <div class="card-desc">
+          <span data-lang="en">Generated in a single launch</span>
+          <span data-lang="pt">Gerados em um único lançamento</span>
+          <span data-lang="zh">单次发布产生</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon card-icon-orange">⚡</div>
+        <div class="card-label">ROAS</div>
+        <div class="card-value orange-text">4.34×</div>
+        <div class="card-desc">
+          <span data-lang="en">Return on ad spend</span>
+          <span data-lang="pt">Retorno sobre investimento</span>
+          <span data-lang="zh">广告支出回报率</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon card-icon-cyan">👥</div>
+        <div class="card-label">
+          <span data-lang="en">CLIENTS ACQUIRED</span>
+          <span data-lang="pt">CLIENTES CAPTADOS</span>
+          <span data-lang="zh">获取客户数</span>
+        </div>
+        <div class="card-value cyan-text">2,667</div>
+        <div class="card-desc">
+          <span data-lang="en">CAC of only $13.16</span>
+          <span data-lang="pt">CAC de apenas $13.16</span>
+          <span data-lang="zh">获客成本仅$13.16</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon card-icon-green">📊</div>
+        <div class="card-label">
+          <span data-lang="en">TOTAL LEADS</span>
+          <span data-lang="pt">LEADS TOTAIS</span>
+          <span data-lang="zh">总线索数</span>
+        </div>
+        <div class="card-value green-text">28,141</div>
+        <div class="card-desc">
+          <span data-lang="en">34.6% LP conversion rate</span>
+          <span data-lang="pt">34.6% de conversão na LP</span>
+          <span data-lang="zh">34.6%着陆页转化率</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="padding: 16px;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th><span data-lang="en">CHANNEL</span><span data-lang="pt">CANAL</span><span data-lang="zh">渠道</span></th>
+            <th><span data-lang="en">SPEND (USD)</span><span data-lang="pt">INVESTIDO (USD)</span><span data-lang="zh">支出 (USD)</span></th>
+            <th><span data-lang="en">CLIENTS</span><span data-lang="pt">CLIENTES</span><span data-lang="zh">客户</span></th>
+            <th>CAC</th>
+            <th><span data-lang="en">DEPOSITS (USD)</span><span data-lang="pt">DEPÓSITOS (USD)</span><span data-lang="zh">存款 (USD)</span></th>
+            <th>ROAS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Meta</strong></td><td>$30,104</td><td>2,199</td><td>$13.69</td><td class="highlight">$133,519</td><td class="highlight">4.44×</td></tr>
+          <tr><td><strong>Google</strong></td><td>$2,821</td><td>322</td><td>$8.76</td><td class="highlight">$13,560</td><td class="highlight">4.81×</td></tr>
+          <tr><td><strong>Ligue Lead</strong></td><td>$2,166</td><td>40</td><td>$54.15</td><td>$2,382</td><td>1.10×</td></tr>
+          <tr><td><strong><span data-lang="en">Others</span><span data-lang="pt">Outros</span><span data-lang="zh">其他</span></strong></td><td>$0</td><td>106</td><td>$0.00</td><td>$2,932</td><td>—</td></tr>
+          <tr class="total-row"><td><strong>TOTAL</strong></td><td><strong>$35,091</strong></td><td><strong>2,667</strong></td><td><strong>$13.16</strong></td><td class="highlight"><strong>$152,394</strong></td><td class="highlight"><strong>4.34×</strong></td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <span class="badge badge-orange"><span data-lang="en">16,365 WhatsApp Leads</span><span data-lang="pt">16.365 Leads no WhatsApp</span><span data-lang="zh">16,365 WhatsApp线索</span></span>
+        <span class="badge badge-gold"><span data-lang="en">3,900 Live Viewers</span><span data-lang="pt">3.900 Viewers na Live</span><span data-lang="zh">3,900 直播观众</span></span>
+        <span class="badge badge-green"><span data-lang="en">34.6% LP Conversion</span><span data-lang="pt">34.6% Conversão LP</span><span data-lang="zh">34.6% 着陆页转化</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 3: CURRENT STATUS ═══ -->
+<div class="slide" id="slide-2">
+  <div class="slide-inner">
+    <div class="slide-tag">
+      <span data-lang="en">CURRENT STATUS</span>
+      <span data-lang="pt">STATUS ATUAL</span>
+      <span data-lang="zh">当前状态</span>
+    </div>
+
+    <div data-lang="en"><div class="slide-title">The Journey <span class="gradient-text">So Far</span></div></div>
+    <div data-lang="pt"><div class="slide-title">A Jornada <span class="gradient-text">Até Aqui</span></div></div>
+    <div data-lang="zh"><div class="slide-title">迄今为止的 <span class="gradient-text">旅程</span></div></div>
+
+    <div class="two-col" style="margin-top: 20px;">
+      <div>
+        <div data-lang="en"><h3 style="font-size: 0.7rem; color: var(--jarvis-cyan); margin-bottom: 12px; font-family: var(--font-hud); letter-spacing: 3px; opacity: 0.7;">TIMELINE</h3></div>
+        <div data-lang="pt"><h3 style="font-size: 0.7rem; color: var(--jarvis-cyan); margin-bottom: 12px; font-family: var(--font-hud); letter-spacing: 3px; opacity: 0.7;">LINHA DO TEMPO</h3></div>
+        <div data-lang="zh"><h3 style="font-size: 0.7rem; color: var(--jarvis-cyan); margin-bottom: 12px; font-family: var(--font-hud); letter-spacing: 3px; opacity: 0.7;">时间线</h3></div>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot active"></div>
+            <div class="timeline-date">JAN 2026</div>
+            <div class="timeline-text">
+              <span data-lang="en"><strong>Partnership signed.</strong> Initial strategy relied on the <strong class="orange-text">Empiricus 2K Cripto launch</strong> to convert crypto clients into Juno active traders.</span>
+              <span data-lang="pt"><strong>Parceria assinada.</strong> Estratégia inicial dependia do <strong class="orange-text">lançamento 2K Cripto com a Empiricus</strong> para converter clientes cripto em traders ativos na Juno.</span>
+              <span data-lang="zh"><strong>签署合作协议。</strong>初始策略依赖<strong class="orange-text">与Empiricus合作的2K Cripto发布</strong>将加密客户转化为Juno活跃交易者。</span>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot warn"></div>
+            <div class="timeline-date">JAN — FEB 2026</div>
+            <div class="timeline-text">
+              <span data-lang="en"><strong>Empiricus underdelivered.</strong> Their exclusivity contract prevented parallel acquisition. Despite their proven track record, this specific launch failed to bring the expected client base.</span>
+              <span data-lang="pt"><strong>Empiricus não entregou.</strong> O contrato de exclusividade nos impedia de captar em paralelo. Apesar do histórico comprovado deles, este lançamento específico não trouxe a base esperada.</span>
+              <span data-lang="zh"><strong>Empiricus未达预期。</strong>独家合同限制了我们的并行获客。尽管他们有良好的历史记录，但这次特定发布未能带来预期的客户群。</span>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot active"></div>
+            <div class="timeline-date">LATE FEB 2026</div>
+            <div class="timeline-text">
+              <span data-lang="en"><strong>Pivoted fast.</strong> Launched <strong class="green-text">2K Extra app</strong> + educational content offers for active broker accounts. Started generating leads immediately.</span>
+              <span data-lang="pt"><strong>Pivotamos rápido.</strong> Lançamos o <strong class="green-text">app 2K Extra</strong> + ofertas educacionais para contas ativas. Começamos a gerar leads imediatamente.</span>
+              <span data-lang="zh"><strong>快速调整。</strong>推出<strong class="green-text">2K Extra应用</strong> + 活跃账户教育内容。立即开始产生线索。</span>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot current"></div>
+            <div class="timeline-date">MAR 2026 — NOW</div>
+            <div class="timeline-text">
+              <span data-lang="en"><strong class="gold-text">~300 leads/month pace.</strong> Acquisition works. Conversion to active funded accounts is the gap we're now solving.</span>
+              <span data-lang="pt"><strong class="gold-text">~300 leads/mês de ritmo.</strong> A captação funciona. Conversão em contas ativas financiadas é o gap que estamos resolvendo.</span>
+              <span data-lang="zh"><strong class="gold-text">月均约300条线索。</strong>获客有效。我们正在解决转化为活跃入金账户的差距。</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div data-lang="en"><h3 style="font-size: 0.7rem; color: var(--jarvis-cyan); margin-bottom: 12px; font-family: var(--font-hud); letter-spacing: 3px; opacity: 0.7;">THE FUNNEL</h3></div>
+        <div data-lang="pt"><h3 style="font-size: 0.7rem; color: var(--jarvis-cyan); margin-bottom: 12px; font-family: var(--font-hud); letter-spacing: 3px; opacity: 0.7;">O FUNIL</h3></div>
+        <div data-lang="zh"><h3 style="font-size: 0.7rem; color: var(--jarvis-cyan); margin-bottom: 12px; font-family: var(--font-hud); letter-spacing: 3px; opacity: 0.7;">漏斗</h3></div>
+
+        <div class="funnel">
+          <div class="funnel-step">
+            <div class="funnel-num green-text">01</div>
+            <div class="funnel-label"><span data-lang="en"><strong>Lead Capture</strong> — 2K Extra App & Ads</span><span data-lang="pt"><strong>Captação</strong> — App 2K Extra & Anúncios</span><span data-lang="zh"><strong>线索获取</strong> — 2K Extra应用和广告</span></div>
+            <div class="funnel-val green-text">✓</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-num green-text">02</div>
+            <div class="funnel-label"><span data-lang="en"><strong>Engagement</strong> — Educational content & signals</span><span data-lang="pt"><strong>Engajamento</strong> — Conteúdo educacional & sinais</span><span data-lang="zh"><strong>互动</strong> — 教育内容和信号</span></div>
+            <div class="funnel-val green-text">✓</div>
+          </div>
+          <div class="funnel-step" style="border-color: rgba(201, 168, 76, 0.25);">
+            <div class="funnel-num gold-text">03</div>
+            <div class="funnel-label"><span data-lang="en"><strong class="gold-text">Account Opening</strong> — Register at Juno</span><span data-lang="pt"><strong class="gold-text">Abertura de Conta</strong> — Registro na Juno</span><span data-lang="zh"><strong class="gold-text">开户</strong> — 在Juno注册</span></div>
+            <div class="funnel-val gold-text"><span data-lang="en">OPTIMIZING</span><span data-lang="pt">OTIMIZANDO</span><span data-lang="zh">优化中</span></div>
+          </div>
+          <div class="funnel-step" style="border-color: rgba(201, 168, 76, 0.25);">
+            <div class="funnel-num gold-text">04</div>
+            <div class="funnel-label"><span data-lang="en"><strong class="gold-text">First Deposit</strong> — Fund the account</span><span data-lang="pt"><strong class="gold-text">Primeiro Depósito</strong> — Financiar a conta</span><span data-lang="zh"><strong class="gold-text">首次入金</strong> — 账户充值</span></div>
+            <div class="funnel-val gold-text"><span data-lang="en">THE BRIDGE</span><span data-lang="pt">A PONTE</span><span data-lang="zh">桥梁</span></div>
+          </div>
+          <div class="funnel-step" style="border-color: rgba(255, 105, 0, 0.25);">
+            <div class="funnel-num orange-text">05</div>
+            <div class="funnel-label"><span data-lang="en"><strong>Active Trader</strong> — Recurring volume</span><span data-lang="pt"><strong>Trader Ativo</strong> — Volume recorrente</span><span data-lang="zh"><strong>活跃交易者</strong> — 持续交易量</span></div>
+            <div class="funnel-val orange-text"><span data-lang="en">TARGET</span><span data-lang="pt">META</span><span data-lang="zh">目标</span></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 16px; border-color: rgba(201, 168, 76, 0.15); background: rgba(201, 168, 76, 0.03);">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="font-size: 1.3rem;">🎯</div>
+            <div>
+              <div data-lang="en">
+                <div style="font-size: 0.8rem; font-weight: 700; color: var(--ct-gold); font-family: var(--font-hud); letter-spacing: 1px;">KEY INSIGHT</div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px;">We can attract the client. Now we need to make them <strong style="color: var(--text-primary);">cross the bridge</strong> — from interested lead to funded account.</div>
+              </div>
+              <div data-lang="pt">
+                <div style="font-size: 0.8rem; font-weight: 700; color: var(--ct-gold); font-family: var(--font-hud); letter-spacing: 1px;">INSIGHT PRINCIPAL</div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px;">Sabemos atrair o cliente. Agora precisamos fazê-lo <strong style="color: var(--text-primary);">atravessar a ponte</strong> — de lead interessado a conta financiada.</div>
+              </div>
+              <div data-lang="zh">
+                <div style="font-size: 0.8rem; font-weight: 700; color: var(--ct-gold); font-family: var(--font-hud); letter-spacing: 1px;">核心洞察</div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px;">我们能吸引客户。现在需要让他们<strong style="color: var(--text-primary);">跨越桥梁</strong>——从感兴趣的线索到入金账户。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 4: THE PLAN ═══ -->
+<div class="slide" id="slide-3">
+  <div class="slide-inner">
+    <div class="slide-tag">
+      <span data-lang="en">THE PLAN</span>
+      <span data-lang="pt">O PLANO</span>
+      <span data-lang="zh">计划</span>
+    </div>
+
+    <div data-lang="en">
+      <div class="slide-title">New Weapons for <span class="gradient-text">Conversion</span></div>
+      <div class="slide-subtitle" style="margin-bottom: 4px;">Two strategic initiatives designed to bridge the gap between lead acquisition and active trading.</div>
+    </div>
+    <div data-lang="pt">
+      <div class="slide-title">Novas Armas para <span class="gradient-text">Conversão</span></div>
+      <div class="slide-subtitle" style="margin-bottom: 4px;">Duas iniciativas estratégicas para diminuir o gap entre captação de leads e trading ativo.</div>
+    </div>
+    <div data-lang="zh">
+      <div class="slide-title">转化的 <span class="gradient-text">新武器</span></div>
+      <div class="slide-subtitle" style="margin-bottom: 4px;">两项战略举措，旨在弥合线索获取与活跃交易之间的差距。</div>
+    </div>
+
+    <div class="roadmap-grid">
+      <div class="roadmap-card">
+        <div class="roadmap-glow" style="background: var(--k2-green);"></div>
+        <div class="phase-tag green-text">
+          <span data-lang="en">› WEAPON 01 — IN PROGRESS</span>
+          <span data-lang="pt">› ARMA 01 — EM ANDAMENTO</span>
+          <span data-lang="zh">› 武器 01 — 进行中</span>
+        </div>
+        <div data-lang="en"><h3>2K Extra App — <span class="green-text">Juno-Focused Upgrade</span></h3></div>
+        <div data-lang="pt"><h3>App 2K Extra — <span class="green-text">Upgrade Focado na Juno</span></h3></div>
+        <div data-lang="zh"><h3>2K Extra应用 — <span class="green-text">面向Juno的升级</span></h3></div>
+        <ul style="margin-top: 12px;">
+          <li><span data-lang="en"><strong>Full onboarding rebuild</strong> — new flow optimized for Install → Account Opened conversion</span><span data-lang="pt"><strong>Reconstrução total do onboarding</strong> — novo fluxo otimizado para conversão Instalação → Conta Aberta</span><span data-lang="zh"><strong>全面重建入职流程</strong>——优化安装→开户转化的新流程</span></li>
+          <li><span data-lang="en"><strong>Redesigned account opening & deposit screens</strong> — fewer steps, clearer CTAs, Juno-native feel</span><span data-lang="pt"><strong>Telas de abertura de conta e depósito redesenhadas</strong> — menos passos, CTAs mais claros, identidade Juno nativa</span><span data-lang="zh"><strong>重新设计开户和入金界面</strong>——更少步骤、更清晰的CTA、Juno原生体验</span></li>
+          <li><span data-lang="en">Push notifications & re-engagement sequences</span><span data-lang="pt">Push notifications & sequências de reengajamento</span><span data-lang="zh">推送通知和再互动序列</span></li>
+          <li><span data-lang="en">Trading signals with direct Juno execution link</span><span data-lang="pt">Sinais de trading com link direto de execução na Juno</span><span data-lang="zh">交易信号与Juno直接执行链接</span></li>
+          <li><span data-lang="en">Gamification: milestones, streaks, rewards</span><span data-lang="pt">Gamificação: marcos, sequências, recompensas</span><span data-lang="zh">游戏化：里程碑、连续登录、奖励</span></li>
+        </ul>
+        <div style="margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <span class="badge badge-green"><span data-lang="en">ALREADY IN DEV</span><span data-lang="pt">JÁ EM DEV</span><span data-lang="zh">已在开发</span></span>
+          <span class="badge badge-orange"><span data-lang="en">CONVERSION-FOCUSED</span><span data-lang="pt">FOCO EM CONVERSÃO</span><span data-lang="zh">以转化为核心</span></span>
+        </div>
+        <div class="stat-bar-wrap" style="margin-top: 12px;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-muted); margin-bottom: 4px; font-family: var(--font-hud); letter-spacing: 1px;">
+            <span><span data-lang="en">DEV PROGRESS</span><span data-lang="pt">PROGRESSO DEV</span><span data-lang="zh">开发进度</span></span>
+            <span class="green-text">45%</span>
+          </div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill green" data-width="45"></div></div>
+        </div>
+      </div>
+
+      <div class="roadmap-card">
+        <div class="roadmap-glow" style="background: var(--ct-gold);"></div>
+        <div class="phase-tag gold-text">
+          <span data-lang="en">› WEAPON 02 — STRATEGIC PLAY</span>
+          <span data-lang="pt">› ARMA 02 — JOGADA ESTRATÉGICA</span>
+          <span data-lang="zh">› 武器 02 — 战略举措</span>
+        </div>
+        <div data-lang="en"><h3>Trading Championship — <span class="gold-text">Nothing Like It Exists</span></h3></div>
+        <div data-lang="pt"><h3>Campeonato de Trading — <span class="gold-text">Nada Igual Existe</span></h3></div>
+        <div data-lang="zh"><h3>交易锦标赛 — <span class="gold-text">前所未有</span></h3></div>
+        <ul style="margin-top: 12px;">
+          <li><span data-lang="en">Unique format — completely different from existing competitions</span><span data-lang="pt">Formato único — completamente diferente das competições existentes</span><span data-lang="zh">独特形式——与现有比赛完全不同</span></li>
+          <li><span data-lang="en">Launch Formula strategy: 21+ days of lead capture</span><span data-lang="pt">Estratégia de Fórmula de Lançamento: 21+ dias de captação</span><span data-lang="zh">发布公式策略：21天以上的线索收集</span></li>
+          <li><span data-lang="en">Larger investment in paid media for massive reach</span><span data-lang="pt">Maior investimento em mídia paga para alcance massivo</span><span data-lang="zh">加大付费媒体投资以实现大规模覆盖</span></li>
+          <li><span data-lang="en">Participants must open & fund a Juno account to compete</span><span data-lang="pt">Participantes devem abrir e financiar conta na Juno para competir</span><span data-lang="zh">参赛者必须在Juno开户并入金才能参赛</span></li>
+          <li><span data-lang="en">Viral mechanics: leaderboard, prizes, social proof</span><span data-lang="pt">Mecânicas virais: ranking, prêmios, prova social</span><span data-lang="zh">病毒式传播：排行榜、奖品、社交证明</span></li>
+        </ul>
+        <div style="margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <span class="badge badge-gold"><span data-lang="en">HIGH-IMPACT PLAY</span><span data-lang="pt">JOGADA DE ALTO IMPACTO</span><span data-lang="zh">高影响力举措</span></span>
+          <span class="badge badge-cyan"><span data-lang="en">REQUIRES INVESTMENT</span><span data-lang="pt">REQUER INVESTIMENTO</span><span data-lang="zh">需要投资</span></span>
+        </div>
+        <div class="card" style="margin-top: 12px; padding: 12px; background: rgba(201, 168, 76, 0.03); border-color: rgba(201, 168, 76, 0.12);">
+          <div style="font-size: 0.73rem; color: var(--text-secondary); line-height: 1.5;">
+            <span data-lang="en">💡 <strong class="gold-text">Why it works:</strong> The championship creates an irresistible reason to open a funded account — competition, prizes, and community all drive action.</span>
+            <span data-lang="pt">💡 <strong class="gold-text">Por que funciona:</strong> O campeonato cria uma razão irresistível para abrir uma conta financiada — competição, prêmios e comunidade impulsionam a ação.</span>
+            <span data-lang="zh">💡 <strong class="gold-text">为什么有效：</strong>锦标赛为开设入金账户创造了不可抗拒的理由——竞争、奖品和社区都驱动行动。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 5: CLOSING ═══ -->
+<div class="slide" id="slide-4">
+  <div class="slide-inner" style="text-align: center;">
+    <div class="slide-tag" style="justify-content: center;">
+      <span data-lang="en">10 YEARS IN THE GAME</span>
+      <span data-lang="pt">10 ANOS NO JOGO</span>
+      <span data-lang="zh">十年深耕</span>
+    </div>
+
+    <div data-lang="en">
+      <div class="slide-title" style="font-size: clamp(2rem, 4vw, 3rem);">This Is What <span class="gradient-text">We Do</span></div>
+      <div class="slide-subtitle" style="max-width: 650px; margin: 0 auto 32px;">A decade of building acquisition engines, running launches, and converting audiences in the financial markets. We didn't find the right model yet — but we know exactly what to do next, and we're already doing it.</div>
+    </div>
+    <div data-lang="pt">
+      <div class="slide-title" style="font-size: clamp(2rem, 4vw, 3rem);">Isso É O Que <span class="gradient-text">Fazemos</span></div>
+      <div class="slide-subtitle" style="max-width: 650px; margin: 0 auto 32px;">Uma década construindo motores de captação, executando lançamentos e convertendo audiências no mercado financeiro. Ainda não encaixamos o modelo ideal — mas sabemos exatamente o que fazer e já estamos fazendo.</div>
+    </div>
+    <div data-lang="zh">
+      <div class="slide-title" style="font-size: clamp(2rem, 4vw, 3rem);">这就是 <span class="gradient-text">我们的专长</span></div>
+      <div class="slide-subtitle" style="max-width: 650px; margin: 0 auto 32px;">十年来构建获客引擎、执行发布活动、在金融市场转化受众。我们还没有找到最佳模型——但我们确切地知道下一步该做什么，而且已经在行动。</div>
+    </div>
+
+    <div class="card-grid card-grid-3" style="max-width: 800px; margin: 0 auto 32px;">
+      <div class="card" style="text-align: center;">
+        <div style="font-size: 2rem; margin-bottom: 8px;">🎯</div>
+        <div class="card-label"><span data-lang="en">PROVEN</span><span data-lang="pt">PROVADO</span><span data-lang="zh">已验证</span></div>
+        <div data-lang="en"><div class="card-desc">28K+ leads generated.<br>$152K in deposits.<br>4.34× ROAS at scale.</div></div>
+        <div data-lang="pt"><div class="card-desc">28K+ leads gerados.<br>$152K em depósitos.<br>4.34× de ROAS em escala.</div></div>
+        <div data-lang="zh"><div class="card-desc">28K+线索产生。<br>$152K存款。<br>4.34×大规模ROAS。</div></div>
+      </div>
+      <div class="card" style="text-align: center;">
+        <div style="font-size: 2rem; margin-bottom: 8px;">⚡</div>
+        <div class="card-label"><span data-lang="en">CLOSE</span><span data-lang="pt">PERTO</span><span data-lang="zh">接近</span></div>
+        <div data-lang="en"><div class="card-desc">~300 leads/month pace.<br>Acquisition engine running.<br>Conversion gap identified.</div></div>
+        <div data-lang="pt"><div class="card-desc">~300 leads/mês de ritmo.<br>Motor de captação rodando.<br>Gap de conversão identificado.</div></div>
+        <div data-lang="zh"><div class="card-desc">月均约300线索。<br>获客引擎已运行。<br>转化差距已识别。</div></div>
+      </div>
+      <div class="card" style="text-align: center;">
+        <div style="font-size: 2rem; margin-bottom: 8px;">🚀</div>
+        <div class="card-label"><span data-lang="en">IN MOTION</span><span data-lang="pt">EM EXECUÇÃO</span><span data-lang="zh">进行中</span></div>
+        <div data-lang="en"><div class="card-desc">2K onboarding rebuild live.<br>Trading Championship ready.<br>Conversion weapons loaded.</div></div>
+        <div data-lang="pt"><div class="card-desc">Rebuild do onboarding ao vivo.<br>Campeonato de Trading pronto.<br>Armas de conversão carregadas.</div></div>
+        <div data-lang="zh"><div class="card-desc">2K入职重建上线。<br>交易锦标赛就绪。<br>转化武器已就位。</div></div>
+      </div>
+    </div>
+
+    <div style="opacity: 0; animation: titleReveal 0.8s ease 0.6s forwards;">
+      <div data-lang="en">
+        <div style="font-size: 1.4rem; font-weight: 800; margin-bottom: 8px;"><span class="gold-text">We know the way.</span> Let us show you.</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-hud); letter-spacing: 2px;">CAPITALTREND GROUP — 10 YEARS BUILDING WHAT CONVERTS</div>
+      </div>
+      <div data-lang="pt">
+        <div style="font-size: 1.4rem; font-weight: 800; margin-bottom: 8px;"><span class="gold-text">Sabemos o caminho.</span> Deixe-nos mostrar.</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-hud); letter-spacing: 2px;">CAPITALTREND GROUP — 10 ANOS CONSTRUINDO O QUE CONVERTE</div>
+      </div>
+      <div data-lang="zh">
+        <div style="font-size: 1.4rem; font-weight: 800; margin-bottom: 8px;"><span class="gold-text">我们知道方向。</span>让我们展示给您看。</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-hud); letter-spacing: 2px;">CAPITALTREND GROUP — 十年专注构建高效转化体系</div>
+      </div>
+    </div>
+
+    <div class="cover-bottom-bar">
+      <div class="cover-meta">CAPITALTREND GROUP LLC × JUNO MARKETS</div>
+      <div class="cover-meta"><span data-lang="en">PARTNERSHIP REVIEW — Q1 2026</span><span data-lang="pt">REVISÃO DA PARCERIA — Q1 2026</span><span data-lang="zh">合作审查 — 2026年第一季度</span></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- Nav Bar -->
+<div class="nav-bar">
+  <div class="nav-left">
+    <div class="nav-progress" id="navDots"></div>
+    <div class="nav-counter" id="navCounter">01 / 05</div>
+  </div>
+  <div class="nav-right">
+    <div class="lang-toggle">
+      <button class="lang-btn" data-setlang="zh">中文</button>
+      <button class="lang-btn active" data-setlang="en">EN</button>
+      <button class="lang-btn" data-setlang="pt">PT</button>
+    </div>
+    <button class="nav-btn" id="prevBtn" title="Previous (←)">‹</button>
+    <button class="nav-btn" id="nextBtn" title="Next (→)">›</button>
+  </div>
+</div>
+
+<script>
+// ═══ JARVIS LIVING NETWORK ═══
+(function() {
+  const canvas = document.getElementById('plexusCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, time = 0;
+
+  const NODE_COUNT = 300;
+  const CONNECT_DIST = 130;
+  const GRID_SIZE = 140; // spatial hash cell size
+  let gridCols, gridRows, grid;
+
+  // Node arrays (SoA for performance)
+  const nx = new Float32Array(NODE_COUNT);
+  const ny = new Float32Array(NODE_COUNT);
+  const nvx = new Float32Array(NODE_COUNT);
+  const nvy = new Float32Array(NODE_COUNT);
+  const nphase = new Float32Array(NODE_COUNT);
+  const nspeed = new Float32Array(NODE_COUNT);
+  const nsize = new Float32Array(NODE_COUNT);
+  const noff = new Float32Array(NODE_COUNT);
+
+  // Activity pulses — hotspots that travel across the network
+  const PULSE_COUNT = 5;
+  const pulseX = new Float32Array(PULSE_COUNT);
+  const pulseY = new Float32Array(PULSE_COUNT);
+  const pulseR = new Float32Array(PULSE_COUNT);
+  const pulseSpeed = new Float32Array(PULSE_COUNT);
+
+  function init() {
+    for (let i = 0; i < NODE_COUNT; i++) {
+      nx[i] = Math.random() * W;
+      ny[i] = Math.random() * H;
+      nvx[i] = (Math.random() - 0.5) * 0.35;
+      nvy[i] = (Math.random() - 0.5) * 0.35;
+      nphase[i] = Math.random() * Math.PI * 2;
+      nspeed[i] = 0.004 + Math.random() * 0.008;
+      nsize[i] = 0.8 + Math.random() * 1.2;
+      noff[i] = Math.random() * 100;
+    }
+    for (let i = 0; i < PULSE_COUNT; i++) {
+      resetPulse(i);
+    }
+  }
+
+  function resetPulse(i) {
+    pulseX[i] = Math.random() * W;
+    pulseY[i] = Math.random() * H;
+    pulseR[i] = 0;
+    pulseSpeed[i] = 1.5 + Math.random() * 2;
+  }
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    gridCols = Math.ceil(W / GRID_SIZE) + 1;
+    gridRows = Math.ceil(H / GRID_SIZE) + 1;
+  }
+
+  window.addEventListener('resize', () => { resize(); init(); });
+  resize();
+  init();
+
+  function buildGrid() {
+    grid = new Array(gridCols * gridRows);
+    for (let i = 0; i < grid.length; i++) grid[i] = [];
+    for (let i = 0; i < NODE_COUNT; i++) {
+      const col = Math.min(Math.floor(nx[i] / GRID_SIZE), gridCols - 1);
+      const row = Math.min(Math.floor(ny[i] / GRID_SIZE), gridRows - 1);
+      if (col >= 0 && row >= 0) grid[row * gridCols + col].push(i);
+    }
+  }
+
+  function getNeighborCells(col, row) {
+    const result = [];
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        const c = col + dc, r = row + dr;
+        if (c >= 0 && c < gridCols && r >= 0 && r < gridRows) {
+          result.push(grid[r * gridCols + c]);
+        }
+      }
+    }
+    return result;
+  }
+
+  function draw() {
+    time += 0.005;
+
+    // Soft trail
+    ctx.fillStyle = 'rgba(2, 8, 16, 0.12)';
+    ctx.fillRect(0, 0, W, H);
+
+    // Update pulses
+    for (let i = 0; i < PULSE_COUNT; i++) {
+      pulseR[i] += pulseSpeed[i];
+      if (pulseR[i] > Math.max(W, H) * 0.7) resetPulse(i);
+    }
+
+    // Update nodes
+    const breathe = Math.sin(time * 0.3) * 0.5;
+    for (let i = 0; i < NODE_COUNT; i++) {
+      nphase[i] += nspeed[i];
+
+      // Organic drift via sin
+      nvx[i] += Math.sin(nphase[i] + noff[i]) * 0.008;
+      nvy[i] += Math.cos(nphase[i] * 0.7 + noff[i] * 1.3) * 0.008;
+
+      // Global flow field — slow macro current
+      nvx[i] += Math.sin(ny[i] * 0.003 + time * 0.2) * 0.005;
+      nvy[i] += Math.cos(nx[i] * 0.003 + time * 0.15) * 0.005;
+
+      // Dampen
+      nvx[i] *= 0.995;
+      nvy[i] *= 0.995;
+
+      nx[i] += nvx[i];
+      ny[i] += nvy[i];
+
+      // Wrap
+      if (nx[i] < -30) nx[i] = W + 30;
+      if (nx[i] > W + 30) nx[i] = -30;
+      if (ny[i] < -30) ny[i] = H + 30;
+      if (ny[i] > H + 30) ny[i] = -30;
+    }
+
+    // Build spatial hash
+    buildGrid();
+
+    // Draw connections using spatial hash (O(n) instead of O(n²))
+    const drawn = new Set();
+    for (let i = 0; i < NODE_COUNT; i++) {
+      const col = Math.min(Math.floor(nx[i] / GRID_SIZE), gridCols - 1);
+      const row = Math.min(Math.floor(ny[i] / GRID_SIZE), gridRows - 1);
+      if (col < 0 || row < 0) continue;
+
+      const neighbors = getNeighborCells(col, row);
+      for (const cell of neighbors) {
+        for (const j of cell) {
+          if (j <= i) continue;
+          const key = i * NODE_COUNT + j;
+          if (drawn.has(key)) continue;
+
+          const dx = nx[i] - nx[j];
+          const dy = ny[i] - ny[j];
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < CONNECT_DIST) {
+            const fade = 1 - dist / CONNECT_DIST;
+
+            // Check if any pulse is nearby — brightens connections
+            let pulseBoost = 0;
+            for (let p = 0; p < PULSE_COUNT; p++) {
+              const mx = (nx[i] + nx[j]) * 0.5;
+              const my = (ny[i] + ny[j]) * 0.5;
+              const pd = Math.abs(Math.sqrt((mx - pulseX[p]) ** 2 + (my - pulseY[p]) ** 2) - pulseR[p]);
+              if (pd < 60) pulseBoost = Math.max(pulseBoost, (1 - pd / 60) * 0.15);
+            }
+
+            const alpha = fade * 0.08 + pulseBoost;
+            ctx.beginPath();
+            ctx.moveTo(nx[i], ny[i]);
+            ctx.lineTo(nx[j], ny[j]);
+            ctx.strokeStyle = `rgba(0,175,210,${alpha})`;
+            ctx.lineWidth = fade * 0.8;
+            ctx.stroke();
+            drawn.add(key);
+          }
+        }
+      }
+    }
+
+    // Draw nodes
+    for (let i = 0; i < NODE_COUNT; i++) {
+      const pulse = 0.15 + Math.sin(nphase[i]) * 0.08;
+
+      // Pulse boost for nearby activity
+      let boost = 0;
+      for (let p = 0; p < PULSE_COUNT; p++) {
+        const pd = Math.sqrt((nx[i] - pulseX[p]) ** 2 + (ny[i] - pulseY[p]) ** 2);
+        const diff = Math.abs(pd - pulseR[p]);
+        if (diff < 50) boost = Math.max(boost, (1 - diff / 50) * 0.35);
+      }
+
+      const a = pulse + boost;
+      const s = nsize[i] + boost * 2;
+
+      // Node glow
+      if (boost > 0.1) {
+        ctx.beginPath();
+        ctx.arc(nx[i], ny[i], s * 3, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0,180,220,${boost * 0.06})`;
+        ctx.fill();
+      }
+
+      // Node core
+      ctx.beginPath();
+      ctx.arc(nx[i], ny[i], s, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,180,220,${a})`;
+      ctx.fill();
+    }
+
+    // Draw pulse rings (very subtle)
+    for (let p = 0; p < PULSE_COUNT; p++) {
+      if (pulseR[p] > 10) {
+        const alpha = Math.max(0, 0.04 * (1 - pulseR[p] / (Math.max(W, H) * 0.7)));
+        ctx.beginPath();
+        ctx.arc(pulseX[p], pulseY[p], pulseR[p], 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(0,180,220,${alpha})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ═══ SLIDE ENGINE ═══
+const slides = document.querySelectorAll('.slide');
+const totalSlides = slides.length;
+let current = 0;
+let isAnimating = false;
+
+const dotsContainer = document.getElementById('navDots');
+const counter = document.getElementById('navCounter');
+
+for (let i = 0; i < totalSlides; i++) {
+  const dot = document.createElement('div');
+  dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+  dot.addEventListener('click', () => goTo(i));
+  dotsContainer.appendChild(dot);
+}
+
+function pad(n) { return String(n).padStart(2, '0'); }
+
+function goTo(n) {
+  if (n === current || n < 0 || n >= totalSlides || isAnimating) return;
+  isAnimating = true;
+  const dir = n > current ? 1 : -1;
+
+  slides[current].className = 'slide ' + (dir > 0 ? 'exit-up' : 'exit-down');
+  const target = n;
+
+  // Pre-position the incoming slide
+  slides[target].style.transition = 'none';
+  slides[target].className = 'slide';
+  slides[target].offsetHeight; // force reflow
+
+  // Now animate in
+  slides[target].style.transition = '';
+  requestAnimationFrame(() => {
+    slides[target].className = 'slide active';
+  });
+
+  current = target;
+
+  document.querySelectorAll('.nav-dot').forEach((d, i) => {
+    d.className = 'nav-dot' + (i === current ? ' active' : '');
+  });
+  counter.textContent = pad(current + 1) + ' / ' + pad(totalSlides);
+
+  animateBars();
+  setTimeout(() => { isAnimating = false; }, 850);
+}
+
+function next() { goTo(current + 1); }
+function prev() { goTo(current - 1); }
+
+document.getElementById('nextBtn').addEventListener('click', next);
+document.getElementById('prevBtn').addEventListener('click', prev);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+});
+
+let touchX = 0;
+document.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; });
+document.addEventListener('touchend', (e) => {
+  const d = touchX - e.changedTouches[0].clientX;
+  if (Math.abs(d) > 50) { d > 0 ? next() : prev(); }
+});
+
+function animateBars() {
+  slides[current].querySelectorAll('.stat-bar-fill').forEach(bar => {
+    const w = bar.getAttribute('data-width');
+    bar.style.width = '0';
+    setTimeout(() => { bar.style.width = w + '%'; }, 500);
+  });
+}
+animateBars();
+
+// ═══ LANGUAGE ═══
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const lang = this.getAttribute('data-setlang');
+    document.body.className = lang === 'en' ? '' : 'lang-' + lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+  });
+});
+</script>
+</body>
+</html>
