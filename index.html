@@ -560,10 +560,46 @@ body {
 
 /* ═══ RESPONSIVE ═══ */
 @media (max-width: 900px) {
-  .slide { padding: 56px 24px 64px; }
-  .card-grid-3, .card-grid-4 { grid-template-columns: 1fr 1fr; }
+  .slide { padding: 56px 16px 64px; }
+  .card-grid-2, .card-grid-3, .card-grid-4 { grid-template-columns: 1fr 1fr; }
   .roadmap-grid, .two-col { grid-template-columns: 1fr; }
-  .cover-bottom-bar { left: 24px; right: 24px; }
+  .cover-bottom-bar { left: 16px; right: 16px; flex-direction: column; gap: 6px; text-align: center; }
+  .cover-logos { gap: 16px; flex-wrap: wrap; justify-content: center; }
+  .cover-logo-text { font-size: 1rem !important; letter-spacing: 1px !important; }
+  .slide-title { font-size: clamp(1.4rem, 5vw, 2.2rem) !important; }
+  .slide-subtitle { font-size: 0.9rem !important; }
+  .top-logos { font-size: 0.6rem; gap: 8px; }
+  .top-label { display: none; }
+  .nav-bar { padding: 0 12px; }
+  .lang-toggle { margin-right: 6px; }
+  .lang-btn { padding: 3px 7px; font-size: 0.55rem; }
+  .nav-btn { width: 32px; height: 32px; font-size: 0.9rem; }
+  .data-table { font-size: 0.65rem; }
+  .data-table th, .data-table td { padding: 6px 8px; }
+  .hud-corner { display: none; }
+}
+@media (max-width: 500px) {
+  .slide { padding: 52px 12px 60px; }
+  .card-grid-2, .card-grid-3, .card-grid-4 { grid-template-columns: 1fr; }
+  .card { padding: 16px; }
+  .card-value { font-size: 1.4rem; }
+  .card-label { font-size: 0.5rem; }
+  .slide-tag { font-size: 0.5rem; letter-spacing: 2px; }
+  .timeline { padding-left: 24px; }
+  .timeline-text { font-size: 0.78rem; }
+  .funnel-step { padding: 8px 12px; }
+  .funnel-num { font-size: 0.9rem; min-width: 28px; }
+  .funnel-label { font-size: 0.75rem; }
+  .funnel-val { font-size: 0.6rem; }
+  .roadmap-card { padding: 14px; }
+  .roadmap-card li { font-size: 0.72rem; }
+  .badge { font-size: 0.5rem; padding: 2px 6px; }
+  .cover-bottom-bar { bottom: 64px; }
+  .cover-logo-text { font-size: 0.85rem !important; }
+  .cover-divider { width: 30px; }
+  .top-bar { padding: 0 12px; height: 40px; }
+  .nav-bar { height: 48px; }
+  .top-status span { display: none; }
 }
 
 /* ═══ LANG ═══ */
